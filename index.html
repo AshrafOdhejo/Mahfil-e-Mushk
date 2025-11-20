@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LuxScent – Premium Perfumes</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#f39c12; --dark:#212529; }
+    .hero { min-height: 100vh; height: 100vh; background: url('https://tinyurl.com/c4txky7c') center center / cover no-repeat; background-attachment: scroll; position: relative; display: flex; align-items: center; justify-content: center; }
+    .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 1; }
+    .hero-content { position: relative; z-index: 2; padding: 2rem; }
+    .card-img-top { height:250px; object-fit:cover; }
+    .btn-warning { background:var(--primary); border:none; }
+    .btn-warning:hover { background:#e67e22; }
+    #cart-count { background:var(--primary); color:#fff; border-radius:50%; padding:2px 6px; font-size:.8rem; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .btn-add-heart { transition: all 0.3s ease; }
+    .btn-add-heart:active { animation: heartbeat 0.6s ease; background: var(--primary) !important; color: white !important; }
+
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        background-size: contain;          
+        background-color: #000;            
+        background-position: center center;
+        min-height: 90vh;
+      }
+      
+      .hero-content h1 {
+        font-size: 2.4rem !important;
+      }
+      .hero-content .lead {
+        font-size: 1.1rem;
+      }
+      .hero-content .btn {
+        padding: 14px 32px !important;
+        font-size: 1.1rem;
+      }
+    }
+    
+  </style>
+</head>
+<!-- Floating WhatsApp Button -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<a href="https://wa.me/923473048694?text=I'm%20interested%20in%20your%20perfumes!%20Mehfil-e-Musk%20✨" 
+   class="position-fixed bottom-0 end-0 mb-4 me-4 btn btn-success btn-lg rounded-circle shadow-lg d-flex align-items-center justify-content-center" 
+   style="z-index: 1050; width: 65px; height: 65px;" 
+   target="_blank" title="Chat on WhatsApp">
+  <i class="bi bi-whatsapp" style="font-size: 2rem;"></i>
+</a>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#" onclick="show('home')">✨Mehfil-e-Musk✨</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#" onclick="show('home')">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="show('products')">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="show('about')">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="show('cart')">Cart (<span id="cart-count">0</span>)</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home -->
+  <section id="home" class="page active">
+    <header class="hero">
+      <div class="hero-content container position-relative text-center text-white">
+        <h1 class="display-3 fw-bold mb-3">Discover Your Signature Scent</h1>
+        <p class="lead mb-4">Premium perfumes crafted with passion</p>
+        <a href="#" onclick="show('products')" class="btn btn-warning btn-lg px-5 py-3">Shop Now</a>
+      </div>
+</header>
+
+    <section class="py-5">
+      <div class="container">
+        <h2 class="text-center mb-5">Featured Perfumes</h2>
+        <div class="row g-4" id="featured-products"></div>
+      </div>
+    </section>
+
+    <section class="bg-light py-5">
+      <div class="container text-center">
+        <h3>Stay Fragrant</h3>
+        <p class="lead">Subscribe for exclusive offers</p>
+        <form class="row g-3 justify-content-center">
+          <div class="col-md-4"><input type="email" class="form-control" placeholder="Your email"></div>
+          <div class="col-md-2"><button class="btn btn-dark w-100">Subscribe</button></div>
+        </form>
+      </div>
+    </section>
+  </section>
+
+  <!-- Products -->
+  <section id="products" class="page container py-5 mt-5">
+    <div class="row mb-4">
+      <div class="col-md-6"><input type="text" id="searchInput" class="form-control" placeholder="Search perfumes..."></div>
+      <div class="col-md-3">
+        <select id="categoryFilter" class="form-select">
+          <option value="">All Categories</option>
+          <option value="Men">Men</option>
+          <option value="Women">Women</option>
+          <option value="Unisex">Unisex</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select id="sortPrice" class="form-select">
+          <option value="default">Sort by</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="row g-4" id="product-grid"></div>
+  </section>
+
+  <!-- Product Detail (hidden until called) -->
+  <section id="detail" class="page container py-5 mt-5"></section>
+
+  <!-- Cart -->
+  <section id="cart" class="page container py-5 mt-5">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <div class="text-end mt-4">
+      <h4>Total: Rs <span id="cart-total">0</span></h4>
+      <button class="btn btn-success btn-lg px-4" onclick="checkoutViaWhatsApp()"> Checkout via WhatsApp ✨</button>
+    </div>
+  </section>
+
+  <!-- little toast notification when adding to cart -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="addToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">
+          <strong id="toast-name"></strong> added to cart! ✨
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section id="about" class="page container py-5 mt-5">
+    <div class="row">
+      <div class="col-lg-6">
+        <h1>About Mahfile-e-Musk</h1>
+        <p class="lead">We craft timeless fragrances that tell your story.</p>
+        <p>Founded in 2025, Mahfile-e-Musk blends art and science to create perfumes that evoke emotion, memory, and luxury.</p>
+        <ul>
+          <li>100% Original Formulas</li>
+          <li>Eco‑Friendly Packaging</li>
+          <li>Cruelty‑Free</li>
+          <li>Made in France</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <img src="https://tinyurl.com/5xh9ckj2"
+             class="img-fluid rounded shadow" alt="Mahfile-e-Musk Lab">
+      </div>
+    </div>
+    <hr class="my-5">
+    <h3>Contact Us</h3>
+    <p>Email: odhejoashraf@gmail.com | Phone: +92 3473048694</p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white py-3 mt-5">
+    <div class="container text-center">
+      <p>© 2025 Mahfile-e-Musk. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ---------- Data ---------- */
+    const perfumes = [
+      {id:1,name:"Janan Oud",price:3499,category:"Men",img:"https://tinyurl.com/32ah4s9a"},
+      {id:2,name:"Rose Velvet",price:2499,category:"Women",img:"https://tinyurl.com/3zwtxm62"},
+      {id:3,name:"Citrus Blaze",price:1999,category:"Men",img:"https://tinyurl.com/5k5ar6py"},
+      {id:4,name:"Ocean Mist",price:2749,category:"Unisex",img:"https://tinyurl.com/yr4zt4nm"},
+      {id:5,name:"Vanilla Dream",price:1799,category:"Women",img:"https://tinyurl.com/49bn8eup"},
+      {id:6,name:"Midnight Oud",price:2949,category:"Men",img:"https://tinyurl.com/4vbpd5jd"},
+      {id:7,name:"Jasmine Night",price:3499,category:"Women",img:"https://tinyurl.com/459k8u9e"},
+      {id:8,name:"Amber Glow",price:1499,category:"Unisex",img:"https://tinyurl.com/yxhdaz7m"},
+      {id:9,name:"Shanaya Oud",price:1799,category:"Men",img:"https://tinyurl.com/4pzu6xnr"},
+      {id:10,name:"Chenel",price:2949,category:"Women",img:"https://tinyurl.com/2jdtu95n"},
+      {id:11,name:"Jasmine Glory",price:3499,category:"Women",img:"https://tinyurl.com/43fydfp8"},
+      {id:12,name:"Arab Essance",price:2499,category:"Men",img:"https://tinyurl.com/3pxdkc2r"},
+      {id:13,name:"Oud-ul-Shams",price:1999,category:"Men",img:"https://tinyurl.com/yr5bw8s7"},
+      {id:14,name:"Ocean Fog",price:2749,category:"Unisex",img:"https://tinyurl.com/mwetzk4s"},
+      {id:15,name:"Nashwa",price:3499,category:"Unisex",img:"https://tinyurl.com/yuy62pzt"}
+    ];
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    /* ---------- Navigation ---------- */
+    function show(page) {
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById(page).classList.add('active');
+      if(page==='products') renderProducts();
+      if(page==='home') renderFeatured();
+      if(page==='cart') renderCart();
+      if(page==='detail') return; // handled separately
+    }
+
+    /* ---------- Cart Helpers ---------- */
+    function updateCartCount(){
+      const total = cart.reduce((s,i)=>s+i.qty,0);
+      document.querySelectorAll('#cart-count').forEach(el=>el.textContent=total);
+    }
+    function addToCart(id){
+      const p = perfumes.find(x=>x.id===id);
+      const ex = cart.find(x=>x.id===id);
+      if(ex) ex.qty++; else cart.push({...p,qty:1});
+      localStorage.setItem('cart',JSON.stringify(cart));
+      updateCartCount();
+  
+      document.getElementById('toast-name').textContent = p.name;
+      new bootstrap.Toast(document.getElementById('addToast')).show();
+}
+    function removeFromCart(i){
+      cart.splice(i,1);
+      localStorage.setItem('cart',JSON.stringify(cart));
+      updateCartCount();
+      renderCart();
+    }
+
+    /* ---------- Rendering ---------- */
+    function renderFeatured(){
+      const el = document.getElementById('featured-products');
+      const list = perfumes.slice(0,4);
+      el.innerHTML = list.map(p=>`
+        <div class="col-md-3">
+          <div class="card h-100 shadow-sm">
+            <img src="${p.img}" class="card-img-top" alt="${p.name}">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">${p.name}</h5>
+              <p class="text-muted">${p.category}</p>
+              <p class="h4">Rs: ${p.price}</p>
+              <button class="btn btn-outline-dark mt-auto" onclick="addToCart(${p.id})">Add</button>
+              <a href="#" class="btn btn-link" onclick="showDetail(${p.id})">View</a>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+    function renderProducts(){
+      const el = document.getElementById('product-grid');
+      el.innerHTML = perfumes.map(p=>`
+        <div class="col-md-4 product-item" data-category="${p.category}" data-price="${p.price}">
+          <div class="card h-100 shadow-sm">
+            <img src="${p.img}" class="card-img-top" alt="${p.name}">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">${p.name}</h5>
+              <p class="text-muted">${p.category}</p>
+              <p class="h4">Rs: ${p.price}</p>
+              <button class="btn btn-outline-dark mt-auto" onclick="addToCart(${p.id})">Add</button>
+              <a href="#" class="btn btn-link" onclick="showDetail(${p.id})">Detail</a>
+            </div>
+          </div>
+        </div>`).join('');
+      setupFilters();
+    }
+    function showDetail(id){
+      const p = perfumes.find(x=>x.id===id);
+      document.getElementById('detail').innerHTML = `
+        <div class="row">
+          <div class="col-md-6"><img src="${p.img}" class="img-fluid rounded shadow" alt="${p.name}"></div>
+          <div class="col-md-6">
+            <h1>${p.name}</h1>
+            <p class="text-muted fs-4">${p.category} Perfume</p>
+            <p class="h2 text-warning">Rs: ${p.price}</p>
+            <p>Premium notes of oud, rose, and amber. Long‑lasting, luxurious.</p>
+            <button class="btn btn-dark btn-lg" onclick="addToCart(${p.id})">Add to Cart</button>
+            <a href="#" class="btn btn-outline-secondary ms-2" onclick="show('products')">Back</a>
+          </div>
+        </div>`;
+      show('detail');
+    }
+    function renderCart(){
+      const items = document.getElementById('cart-items');
+      const totalEl = document.getElementById('cart-total');
+      if(cart.length===0){
+        items.innerHTML = '<p class="text-center">Your cart is empty.</p>';
+        totalEl.textContent='0';
+        return;
+      }
+      items.innerHTML = cart.map((c,i)=>`
+        <div class="card mb-3">
+          <div class="row g-0">
+            <div class="col-md-2"><img src="${c.img}" class="img-fluid rounded-start" alt="${c.name}"></div>
+            <div class="col-md-10">
+              <div class="card-body d-flex justify-content-between align-items-center">
+                <div><h5>${c.name}</h5><p>Rs: ${c.price} × ${c.qty}</p></div>
+                <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${i})">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+      totalEl.textContent = cart.reduce((s,c)=>s+c.price*c.qty,0).toFixed(2);
+    }
+
+    /* ---------- Filters ---------- */
+    function setupFilters(){
+      const search = document.getElementById('searchInput');
+      const cat = document.getElementById('categoryFilter');
+      const sort = document.getElementById('sortPrice');
+
+      const apply = ()=>{
+        const term = search.value.toLowerCase();
+        const selCat = cat.value;
+        const items = document.querySelectorAll('.product-item');
+
+        items.forEach(it=>{
+          const name = it.querySelector('.card-title').textContent.toLowerCase();
+          const itCat = it.dataset.category;
+          const match = (!term || name.includes(term)) && (!selCat || itCat===selCat);
+          it.style.display = match ? '' : 'none';
+        });
+      };
+      const sortItems = ()=>{
+        const val = sort.value;
+        const grid = document.getElementById('product-grid');
+        const arr = Array.from(grid.children);
+        arr.sort((a,b)=>{
+          const pa = +a.dataset.price, pb = +b.dataset.price;
+          return val==='low'? pa-pb : val==='high'? pb-pa : 0;
+        });
+        arr.forEach(node=>grid.appendChild(node));
+      };
+      [search,cat,sort].forEach(el=>el.addEventListener('input',()=>{apply(); sortItems();}));
+    }
+
+    /* ---------- Init ---------- */
+    document.addEventListener('DOMContentLoaded',()=>{
+      updateCartCount();
+      renderFeatured();
+    });
+  
+    function checkoutViaWhatsApp() {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  let message = "*New Order – Mehfil-e-Musk* 🔥%0A%0A";
+  let total = 0;
+
+  cart.forEach(item => {
+    message += `• ${item.name} × ${item.qty} = Rs ${item.price * item.qty}%0A`;
+    total += item.price * item.qty;
+  });
+
+  message += `%0A*Total: Rs ${total}* (Cash on Delivery)%0A%0A`;
+  message += "Please reply with your:%0A";
+  message += "✅ Name%0A✅ Phone%0A✅ Full Address + City%0A%0AWe'll confirm your order in 10 minutes! ❤️";
+
+  const phoneNumber = "923293945616";  // ← yeh tumhara number hai
+  const whatsappURL = `https://wa.me/${phoneNumber}?text=${message}`;
+  
+  window.open(whatsappURL, "_blank");
+}
+
+  </script>
+</body>
+</html>
